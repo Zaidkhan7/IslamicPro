@@ -1,56 +1,91 @@
-# Welcome to your Expo app 👋
+# Islamic App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A calm, premium, offline-first Islamic companion app for iOS and Android, built with
+Expo (SDK 58), React Native, TypeScript and Expo Router. The feature scope and priorities
+come from `Islamic_App_Feature_Specification.pdf` (34 features: MVP → Phase 2 → Phase 3).
 
-## Get started
+**Status:** MVP milestone 1 is done (prayer times, adhan alerts, Qibla, home, calendar,
+tasbih, adhkar seed). See [docs/CHECKLIST.md](docs/CHECKLIST.md) for what is done, pending or blocked.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Quick start
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env.local        # optional for now; everything in milestone 1 runs without keys
+npx expo start                    # then press "a" (Android) or "i" (iOS)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+The app uses native modules that Expo Go does not fully cover (custom notification
+sounds, maps on Android, exact alarms). For reliable testing, use a **development build**:
 
-### Other setup steps
+```bash
+npx expo run:android              # local build (Android Studio + SDK required)
+npx expo run:ios                  # macOS + Xcode required
+# or in the cloud:
+npx eas-cli@latest build --profile development --platform android
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Scripts
 
-## Learn more
+| Command | Purpose |
+|---|---|
+| `npm start` | Start the Metro dev server |
+| `npm test` | Unit tests (Jest, `jest-expo` preset) |
+| `npm run typecheck` | TypeScript, strict mode |
+| `npm run lint` | ESLint (Expo config + React Compiler rules) |
+| `npx expo-doctor` | Dependency/config health check |
 
-To learn more about developing your project with Expo, look at the following resources:
+Run `npm run typecheck && npm run lint && npm test` before every commit.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Project layout
 
-## Join the community
+```
+src/
+  app/                 Expo Router routes (screens only — thin)
+    (tabs)/            Home · Quran · Prayer · Discover · Profile
+    settings/          Prayer calculation, notifications
+  features/<name>/     Domain logic per feature: pure engine + store + hooks + components
+  content/             Bundled, source-referenced religious content
+  ui/                  Design-system components (Text, Card, Button, ListRow, …)
+  theme/               Tokens (colour, spacing, type) + useTheme
+  i18n/                Typed dictionaries (en, ar) + RTL handling
+  lib/                 Storage, secure storage, Supabase client, formatting, haptics
+supabase/migrations/   Postgres schema with Row Level Security
+docs/                  Architecture, roadmap, checklist, setup, content policy
+```
 
-Join our community of developers creating universal apps.
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Configuration and keys
+
+All keys come from environment variables (`.env.local` locally, EAS environment variables in CI).
+Nothing is hardcoded. See [.env.example](.env.example) and [docs/SETUP.md](docs/SETUP.md).
+
+| Variable | Needed for | Required now? |
+|---|---|---|
+| `APP_NAME`, `APP_BUNDLE_ID` | Store identity | Before the first store build |
+| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Accounts and sync | No (planned) |
+| `GOOGLE_MAPS_ANDROID_API_KEY` | Qibla map view on Android, mosque finder | Only for the Android map |
+
+## Testing
+
+- **Unit tests** cover the logic that must be correct: prayer-time engine (checked against the
+  independent Aladhan implementation), Hijri conversion (checked day by day against ICU for
+  1950–2060), notification planning (including the iOS 64-notification limit), Qibla maths and the tasbih counter.
+- **Device testing** is still required for sensors, notifications and permissions. Use the manual
+  checklist in [docs/CHECKLIST.md](docs/CHECKLIST.md#manual-device-test-plan).
+
+## Deployment
+
+1. Set `APP_NAME` and `APP_BUNDLE_ID`, and replace the placeholder icons and splash in `assets/`.
+2. `npx eas-cli@latest init` to link an Expo project, then set env vars with `eas env:create`.
+3. `npx eas-cli@latest build --profile production --platform all`
+4. `npx eas-cli@latest submit --platform all`
+
+Store notes: declare location (foreground only) and camera (Qibla AR) usage. On Google Play,
+justify `SCHEDULE_EXACT_ALARM` for time-critical prayer alerts.
+
+## Licence
+
+No licence has been chosen yet; the scaffold's Expo template licence was removed. Add your own
+before distributing. Third-party: Adhan (MIT), Amiri font (OFL 1.1).
