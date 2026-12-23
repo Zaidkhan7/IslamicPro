@@ -5,7 +5,9 @@
 1. **Correctness of religious data.** Times, dates and directions come from tested pure
    functions. Texts come from cited, scholar-reviewed sources.
 2. **Offline-first.** Every daily-use feature works without a network or an account.
-3. **Privacy.** Location stays on the device. No ads in sacred contexts.
+3. **Privacy.** Location stays on the device. No ads in sacred contexts. Exception: the mosque and
+   halal finder sends a location rounded to about 1 km, through our `places-search` Edge Function, to
+   Google Places when the user opens it. It is never logged or stored, and the screen discloses it.
 4. **Scale by feature.** Each feature is a self-contained module that new team members can own.
 
 ## Layers
