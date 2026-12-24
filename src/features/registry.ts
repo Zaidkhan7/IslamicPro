@@ -33,7 +33,8 @@ export const FEATURES: FeatureEntry[] = [
   { id: 'tasbih', title: 'Digital tasbih', phase: 'MVP', status: 'available', icon: 'radio-button-on-outline', href: '/tasbih' },
   { id: 'offline', title: 'Offline-first mode', phase: 'MVP', status: 'partial', icon: 'cloud-offline-outline', note: 'All current features work offline' },
   // Phase 2
-  { id: 'finder', title: 'Halal food & mosque finder', phase: 'Phase 2', status: 'planned', icon: 'restaurant-outline' },
+  { id: 'mosque-finder', title: 'Mosque finder', phase: 'Phase 2', status: 'available', icon: 'business-outline', href: '/finder/mosques', note: 'Google Places via the places-search Edge Function' },
+  { id: 'halal-finder', title: 'Halal food finder', phase: 'Phase 2', status: 'available', icon: 'restaurant-outline', href: '/finder/halal', note: 'Google Places via the places-search Edge Function; halal status unverified' },
   { id: 'ramadan', title: 'Ramadan tools', phase: 'Phase 2', status: 'available', icon: 'moon-outline', href: '/ramadan' },
   { id: 'names', title: 'Asma ul Husna', phase: 'Phase 2', status: 'planned', icon: 'sparkles-outline' },
   { id: 'hajj', title: 'Hajj & Umrah guides', phase: 'Phase 2', status: 'planned', icon: 'walk-outline' },
