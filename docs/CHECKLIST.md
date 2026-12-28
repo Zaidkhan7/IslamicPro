@@ -26,10 +26,12 @@ Last updated: 2026-12-07 (milestone 1 + first Phase 2 features)
 | Prayer and habit tracker | ✅ | On time / late / made up per prayer, streaks that never break mid-day, 7-day view, on-time rate, optional silent evening nudge (off by default). No "missed" label. |
 | Ramadan tools | ✅ | Suhoor/iftar countdown, Ramadan mode card on Home (only during Ramadan), full timetable, fasting log, make-up counter. Countdown to the next Ramadan otherwise. |
 | Zakat calculator | 🟡 | Gold (by karat), silver, cash, bank, investments, business assets, receivables, debts. Gold or silver nisab with editable weights. ⛔ Live metal prices need a price provider (on hold), so prices are entered by hand. Methodology pending scholar review. |
+| Mosque finder | ✅ | Google Places Nearby Search (type `mosque`) via the `places-search` Edge Function. List (distance, address, opens in Google Maps) and map tabs, 2/5/10/25 km radius. Needs Supabase + `GOOGLE_PLACES_API_KEY` secret (see SETUP → 4b). Web: list only. |
+| Halal food finder | ✅ | Google Places Text Search "halal restaurant" via the same function. Same list/map tabs. Halal status is **not verified**, and the screen says so. |
 | Quran and hadith search | 🟡 | On the phone, offline. Names, stories, subjects and feelings in any usual spelling (English, Arabic, Urdu, Hindi), places such as 2:255, surah names, typos, translators' footnotes and 2,328 hadith. Scholar review of the subject list (`src/features/quran/search/topics.ts`) and of the short answers (`answers.ts`) pending |
 | Hajj and Umrah guides | 🟡 | Steps, animations, cited duas and hadith linked to the Quran. Scholar review and Arabic step text pending |
 | AI Deen (sourced answers) | 🟡 | Chat answered from the Quran and 2,328 hadith (HadeethEnc.com), sources shown with every answer, daily limits, reporting. ⛔ Needs the Supabase project connected and an Anthropic key; fiqh sources and scholar review pending |
-| Halal/mosque finder · Asma ul Husna · Articles and daily verse · Widgets · Premium · Hifz · Word-by-word · Hadith library · DND automation · Travel mode · Beginner path | ⏳ | |
+| Asma ul Husna · Articles and daily verse · Widgets · Premium · Hifz · Word-by-word · Hadith library · DND automation · Travel mode · Beginner path | ⏳ | |
 
 ## Phase 3 (all ⏳)
 
