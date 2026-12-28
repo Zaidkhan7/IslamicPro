@@ -26,7 +26,9 @@ Last updated: 2026-12-07 (milestone 1 + first Phase 2 features)
 | Prayer and habit tracker | ✅ | On time / late / made up per prayer, streaks that never break mid-day, 7-day view, on-time rate, optional silent evening nudge (off by default). No "missed" label. |
 | Ramadan tools | ✅ | Suhoor/iftar countdown, Ramadan mode card on Home (only during Ramadan), full timetable, fasting log, make-up counter. Countdown to the next Ramadan otherwise. |
 | Zakat calculator | 🟡 | Gold (by karat), silver, cash, bank, investments, business assets, receivables, debts. Gold or silver nisab with editable weights. ⛔ Live metal prices need a price provider (on hold), so prices are entered by hand. Methodology pending scholar review. |
-| Halal/mosque finder · Asma ul Husna · Hajj and Umrah guides · Articles and daily verse · Widgets · Premium · Hifz · Word-by-word · Hadith library · DND automation · Travel mode · Beginner path | ⏳ | |
+| Mosque finder | ✅ | Google Places Nearby Search (type `mosque`) via the `places-search` Edge Function. List (distance, address, opens in Google Maps) and map tabs, 2/5/10/25 km radius. Needs Supabase + `GOOGLE_PLACES_API_KEY` secret (see SETUP → 4b). Web: list only. |
+| Halal food finder | ✅ | Google Places Text Search "halal restaurant" via the same function. Same list/map tabs. Halal status is **not verified**, and the screen says so. |
+| Asma ul Husna · Hajj and Umrah guides · Articles and daily verse · Widgets · Premium · Hifz · Word-by-word · Hadith library · DND automation · Travel mode · Beginner path | ⏳ | |
 
 ## Phase 3 (all ⏳)
 

@@ -44,6 +44,41 @@ The map view only loads tiles when opened.
 3. Configure the auth providers (Apple, Google, email) in the dashboard.
 4. Never put the service-role key in the app. It belongs only in Edge Functions and the admin CMS.
 
+## 4b. Mosque & halal food finder (Google Places via Edge Function)
+
+The finder calls Google Places API (New) through the `places-search` Supabase Edge Function
+(`supabase/functions/places-search`). The Places key lives only in Supabase secrets and never ships in the app.
+
+1. **Google Cloud:** enable **Places API (New)**. Create a separate key for it:
+   - API restrictions: **Places API (New) only**.
+   - Application restrictions: none. The key is called from Supabase servers, whose IPs aren't fixed.
+     Keeping the key secret is what protects it.
+   - **Quotas:** cap *SearchNearbyRequest* and *SearchTextRequest* per day (APIs & Services → Places API (New) → Quotas).
+     The cap is the hard limit on spend. Also set a **budget alert** in Billing.
+2. **Supabase** (section 4 step 1 must be done so the app has `EXPO_PUBLIC_SUPABASE_URL` and the anon key):
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <ref>
+   npx supabase secrets set GOOGLE_PLACES_API_KEY=<places key>
+   npx supabase functions deploy places-search
+   ```
+   JWT verification stays on (the default), so only callers holding your project's anon key or a user session get through.
+3. Restart `npx expo start` after changing `.env.local`.
+
+**What the function enforces:** only `mosque` (Nearby Search, type `mosque`) and `halal` (Text Search "halal restaurant")
+searches; radius must be 2, 5, 10 or 25 km; coordinates are rounded to 2 decimals (about 1 km) before they reach Google;
+coordinates and results are never logged; best-effort limit of 20 requests a minute per IP.
+
+**Cost:** the field mask is Pro-tier only (id, name, short address, location, Maps link, type label). Adding `rating`,
+`userRatingCount` or `currentOpeningHours` to `FIELD_MASK` makes every call an Enterprise-tier request. Check the
+Maps Platform pricing page before you do.
+
+**Terms:** Google's Places policies don't allow storing place details, so results are cached in memory only (TanStack Query,
+15 min). The "Results from Google Maps" attribution must stay visible on the list.
+
+**Maps:** Android shows Google Maps (needs `GOOGLE_MAPS_ANDROID_API_KEY`, section 3). iOS shows Apple Maps. Web shows the
+list only, and each row opens the place in Google Maps.
+
 ## 5. Android exact alarms
 
 `SCHEDULE_EXACT_ALARM` is declared so prayer alerts fire on time. On Android 14+ it is not granted
@@ -57,5 +92,4 @@ prayer alerts are time-critical, user-scheduled reminders.
 | Brand name, bundle ID, icon, splash | Store builds |
 | Quran text, translation, tafsir and audio sources and licences | Milestone 2 |
 | Scholar reviewer(s) for adhkar, hadith and guides | Content release |
-| Places provider for the halal/mosque finder | Phase 2 finder |
 | Subscription provider and pricing | Premium |

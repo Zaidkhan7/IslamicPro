@@ -91,6 +91,8 @@ function AppShell() {
             <Stack.Screen name="tracker" options={{ title: t('tracker.title') }} />
             <Stack.Screen name="ramadan" options={{ title: t('ramadan.title') }} />
             <Stack.Screen name="zakat" options={{ title: t('zakat.title') }} />
+            <Stack.Screen name="finder/mosques" options={{ title: t('finder.mosquesTitle') }} />
+            <Stack.Screen name="finder/halal" options={{ title: t('finder.halalTitle') }} />
           </Stack>
         </View>
       </ThemeProvider>
