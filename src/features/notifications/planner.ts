@@ -1,6 +1,6 @@
 import { computeDay, FARD_PRAYERS, type FardPrayer, type LatLng, type PrayerSettings } from '@/features/prayer/engine';
 
-import { findMuezzin } from './sounds';
+import { adhanFor } from './sounds';
 import type { AlertMode, AlertSettings } from './store';
 
 /**
@@ -28,13 +28,16 @@ export const CHANNELS = {
   adhanPrefix: 'adhan_',
 } as const;
 
-export function channelForMode(mode: Exclude<AlertMode, 'off'>, muezzinId: string): string {
-  if (mode === 'adhan') return findMuezzin(muezzinId) ? `${CHANNELS.adhanPrefix}${muezzinId}` : CHANNELS.sound;
+export function channelForMode(mode: Exclude<AlertMode, 'off'>, muezzinId: string, prayer: FardPrayer): string {
+  if (mode === 'adhan') {
+    const recording = adhanFor(muezzinId, prayer);
+    return recording ? `${CHANNELS.adhanPrefix}${recording.id}` : CHANNELS.sound;
+  }
   return CHANNELS[mode];
 }
 
-function soundForMode(mode: Exclude<AlertMode, 'off'>, muezzinId: string): PlannedNotification['sound'] {
-  if (mode === 'adhan') return findMuezzin(muezzinId)?.file ?? 'default';
+function soundForMode(mode: Exclude<AlertMode, 'off'>, muezzinId: string, prayer: FardPrayer): PlannedNotification['sound'] {
+  if (mode === 'adhan') return adhanFor(muezzinId, prayer)?.file ?? 'default';
   if (mode === 'sound') return 'default';
   return false;
 }
@@ -71,8 +74,8 @@ export function planNotifications({ coords, prayerSettings, alerts, muezzin, now
           kind: 'adhan',
           fireAt: time,
           minutesBefore: 0,
-          channelId: channelForMode(alert.mode, muezzin),
-          sound: soundForMode(alert.mode, muezzin),
+          channelId: channelForMode(alert.mode, muezzin, prayer),
+          sound: soundForMode(alert.mode, muezzin, prayer),
         });
       }
       if (alert.reminderMinutes > 0) {

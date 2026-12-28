@@ -85,7 +85,7 @@ create table public.content_adhkar (
   transliteration  text,
   translations     jsonb not null default '{}'::jsonb,   -- {"en": "...", "ur": "..."}
   repeat_count     int not null default 1 check (repeat_count > 0),
-  references       text[] not null check (cardinality(references) > 0),
+  source_refs      text[] not null check (cardinality(source_refs) > 0),
   review_status    public.review_status not null default 'draft',
   reviewed_by      uuid references public.scholar_reviewers (id),
   reviewed_at      timestamptz,

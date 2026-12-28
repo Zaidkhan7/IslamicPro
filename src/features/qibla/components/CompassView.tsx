@@ -19,8 +19,8 @@ const ALIGN_THRESHOLD = 3;
 
 /**
  * Gold-ringed compass. The dial rotates with the phone so N points north;
- * the green marker on the ring sits at the Qibla bearing. Hold the phone flat
- * and turn until the marker reaches the top notch.
+ * the green arrow points from the Kaaba to the Qibla bearing. Hold the phone flat
+ * and turn until the arrow points at the top notch.
  */
 export function CompassView({ bearing, heading }: Props) {
   const { colors } = useTheme();
@@ -53,10 +53,11 @@ export function CompassView({ bearing, heading }: Props) {
   const rad = (deg: number) => (deg * Math.PI) / 180;
   const at = (deg: number, r: number) => ({ x: c + r * Math.sin(rad(deg)), y: c - r * Math.cos(rad(deg)) });
   const marker = (deg: number) => {
-    const tip = at(deg, ring - 30);
-    const l = at(deg - 6, ring - 10);
-    const r = at(deg + 6, ring - 10);
-    return `M${tip.x} ${tip.y} L${l.x} ${l.y} L${r.x} ${r.y} Z`;
+    const tip = at(deg, ring * 0.64);
+    const notch = at(deg, ring * 0.46);
+    const l = at(deg - 14, ring * 0.42);
+    const r = at(deg + 14, ring * 0.42);
+    return `M${tip.x} ${tip.y} L${r.x} ${r.y} L${notch.x} ${notch.y} L${l.x} ${l.y} Z`;
   };
 
   return (
@@ -70,7 +71,7 @@ export function CompassView({ bearing, heading }: Props) {
           <Svg width={size} height={size}>
             <Circle cx={c} cy={c} r={ring} fill={colors.surface} stroke={colors.accent} strokeWidth={5} />
             <Circle cx={c} cy={c} r={ring - 9} fill="none" stroke={colors.accent} strokeOpacity={0.35} strokeWidth={1} />
-            <Circle cx={c} cy={c} r={ring * 0.52} fill={colors.highlight} />
+            <Circle cx={c} cy={c} r={ring * 0.52} fill={colors.primaryMuted} fillOpacity={0.7} />
             {Array.from({ length: 72 }, (_, i) => i * 5).map((deg) => {
               const major = deg % 90 === 0;
               const mid = deg % 30 === 0;
@@ -79,7 +80,7 @@ export function CompassView({ bearing, heading }: Props) {
               return <Line key={deg} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={colors.textMuted} strokeOpacity={major ? 0.9 : 0.5} strokeWidth={major ? 2 : 1} />;
             })}
             {(['N', 'E', 'S', 'W'] as const).map((l, i) => {
-              const p = at(i * 90, ring - 42);
+              const p = at(i * 90, ring - 36);
               return (
                 <SvgText key={l} x={p.x} y={p.y + 7} fill={colors.text} fontSize={20} fontWeight="700" textAnchor="middle">
                   {l}
@@ -90,7 +91,7 @@ export function CompassView({ bearing, heading }: Props) {
           </Svg>
         </Animated.View>
         <View style={styles.center} pointerEvents="none">
-          <Kaaba size={size * 0.34} gold={colors.accent} />
+          <Kaaba size={size * 0.3} gold={colors.accent} />
         </View>
       </View>
 

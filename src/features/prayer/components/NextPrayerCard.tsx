@@ -4,10 +4,11 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { useI18n } from '@/i18n';
 import { countdownA11y, formatCountdown, formatTime } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
-import { MosqueSilhouette, Text } from '@/ui';
+import { palette, radius, spacing, useTheme } from '@/theme';
+import { HeroBackground, Text } from '@/ui';
 
 import type { ActivePrayer, PrayerWindow } from '../engine';
+import { MosqueScene } from './MosqueScene';
 
 interface Props {
   window: PrayerWindow;
@@ -33,10 +34,7 @@ export function NextPrayerCard({ window, active, now }: Props) {
 
   return (
     <View style={[styles.card, { backgroundColor: colors.heroTo }]}>
-      <View style={styles.silhouette} pointerEvents="none">
-        <MosqueSilhouette color="#FFFFFF" size={150} opacity={0.12} />
-      </View>
-
+      <HeroBackground />
       <View style={styles.top} accessible accessibilityLabel={`${t('home.nextPrayer')}: ${nextName}, ${formatTime(window.next.time, locale)}. ${t('home.startsIn')} ${countdownA11y(remaining)}`}>
         <Text variant="caption" style={{ color: colors.heroMuted, fontWeight: '600' }}>
           {t('home.nextPrayer')}
@@ -53,6 +51,8 @@ export function NextPrayerCard({ window, active, now }: Props) {
           {formatCountdown(remaining)}
         </Text>
       </View>
+
+      <MosqueScene />
 
       {active ? (
         <View
@@ -72,13 +72,13 @@ export function NextPrayerCard({ window, active, now }: Props) {
               <Text variant="caption" style={{ color: colors.heroMuted }}>
                 {t('home.timeLeft')}
               </Text>
-              <Text variant="bodyStrong" tabular style={{ color: colors.accentMuted }}>
+              <Text variant="bodyStrong" tabular style={{ color: palette.gold300 }}>
                 {formatCountdown(left)}
               </Text>
             </View>
           </View>
           <View style={styles.track}>
-            <Animated.View style={[styles.bar, { backgroundColor: colors.accentMuted }, barStyle]} />
+            <Animated.View style={[styles.bar, { backgroundColor: palette.gold300 }, barStyle]} />
           </View>
           <Text variant="caption" style={{ color: colors.heroMuted }}>
             {t('home.endsAt', { time: formatTime(active.end, locale) })}
@@ -91,10 +91,10 @@ export function NextPrayerCard({ window, active, now }: Props) {
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, overflow: 'hidden', padding: spacing.xl, gap: spacing.md },
-  silhouette: { position: 'absolute', right: -6, bottom: -6 },
   top: { gap: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.md },
-  current: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.md, gap: spacing.sm },
+  // Cancels the card gap so that the mosque stands on the divider line.
+  current: { marginTop: -spacing.md, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.md, gap: spacing.sm },
   currentRow: { flexDirection: 'row', alignItems: 'center' },
   track: { height: 4, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.18)' },
   bar: { height: '100%', borderRadius: radius.pill },

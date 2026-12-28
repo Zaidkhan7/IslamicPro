@@ -94,6 +94,8 @@ export default function ProfileScreen() {
         <Divider />
         <ListRow icon="calculator-outline" title={t('prayerSettings.method')} onPress={() => router.push('/settings/prayer')} />
         <Divider />
+        <ListRow icon="language-outline" title={t('translations.title')} onPress={() => router.push('/quran/translations')} />
+        <Divider />
         <ListRow icon="notifications-outline" title={t('notifications.title')} onPress={() => router.push('/settings/notifications')} />
         <Divider />
         <ListRow

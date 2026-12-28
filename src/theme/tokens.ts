@@ -48,36 +48,41 @@ export interface ThemeColors {
   /** Home header sky gradient and skyline silhouette. */
   skyFrom: string;
   skyTo: string;
+  /** Middle of the sky and the warm band above the skyline. */
+  skyMid: string;
+  skyGlow: string;
   skyline: string;
   /** Highlight for the next prayer. */
   highlight: string;
 }
 
 export const lightColors: ThemeColors = {
-  background: '#F5F0E4',
-  surface: '#FCFAF4',
-  surfaceAlt: '#EDE7D8',
-  surfacePressed: '#E6DFCD',
-  border: '#E4DCCA',
+  background: '#FAF3E6',
+  surface: '#FEFAF2',
+  surfaceAlt: '#F3EBDB',
+  surfacePressed: '#EBE1CD',
+  border: '#E9DFCB',
   text: '#1C2A22',
   textMuted: '#5E6B62',
   textInverse: palette.white,
-  primary: '#1F5A3E',
-  primaryMuted: '#DDE8D4',
+  primary: '#12523A',
+  primaryMuted: '#E1EAD2',
   onPrimary: palette.white,
   accent: '#A8823E',
   accentMuted: '#F3EAD5',
   danger: palette.danger,
-  heroFrom: '#2B6B4C',
-  heroTo: '#173F2C',
+  heroFrom: '#17603F',
+  heroTo: '#0A3A28',
   heroText: palette.white,
   heroMuted: 'rgba(255,255,255,0.8)',
-  tabBar: '#FBF8F0',
+  tabBar: '#FDF8EE',
   overlay: 'rgba(6,14,28,0.45)',
-  skyFrom: '#3F7A62',
-  skyTo: '#F5F0E4',
+  skyFrom: '#1B5A50',
+  skyMid: '#3F7768',
+  skyGlow: '#F0CDA0',
+  skyTo: '#FAF3E6',
   skyline: '#2F6A50',
-  highlight: '#DDE8D4',
+  highlight: '#D2DFBC',
 };
 
 export const darkColors: ThemeColors = {
@@ -102,6 +107,8 @@ export const darkColors: ThemeColors = {
   tabBar: 'rgba(10,22,40,0.97)',
   overlay: 'rgba(0,0,0,0.6)',
   skyFrom: palette.navy700,
+  skyMid: palette.navy800,
+  skyGlow: '#3A3B4A',
   skyTo: palette.navy950,
   skyline: palette.emerald300,
   highlight: 'rgba(124,196,166,0.2)',
@@ -116,6 +123,8 @@ export const MIN_TOUCH = 48;
 export const fonts = {
   arabic: 'Amiri_400Regular',
   arabicBold: 'Amiri_700Bold',
+  /** IndoPak Nastaleeq, for the mushaf text only: it draws that text's ayah-number signs. */
+  quran: 'IndopakNastaleeq',
 } as const;
 
 export const typeScale = {

@@ -8,10 +8,22 @@ const APP_NAME = process.env.APP_NAME ?? 'Islamic App';
 const BUNDLE_ID = process.env.APP_BUNDLE_ID ?? 'com.example.islamicapp';
 const GOOGLE_MAPS_ANDROID_API_KEY = process.env.GOOGLE_MAPS_ANDROID_API_KEY;
 
+/**
+ * Adhan sounds for alerts. iOS plays at most 30 s, so it gets the 30 s clips;
+ * Android plays the full recordings. A local prebuild includes both.
+ */
+const ADHAN_IDS = ['makkah', 'makkah_maghrib', 'malmo', 'casablanca', 'aleppo', 'azeez', 'istanbul'];
+const BUILD_PLATFORM = process.env.EAS_BUILD_PLATFORM;
+const ADHAN_SOUNDS = [
+  ...(BUILD_PLATFORM === 'android' ? [] : ADHAN_IDS.map((id) => `./assets/sounds/adhan_${id}.wav`)),
+  ...(BUILD_PLATFORM === 'ios' ? [] : ADHAN_IDS.map((id) => `./assets/adhan/${id}.mp3`)),
+];
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: APP_NAME,
   slug: 'islamic-app',
+  owner: 'islamicpro',
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
@@ -47,6 +59,24 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     [
+      'expo-build-properties',
+      {
+        android: {
+          // Phones only; x86 is for emulators and adds about 100 MB.
+          buildArchs: ['armeabi-v7a', 'arm64-v8a'],
+          // SDK 58 shrinks release code with R8 by default. That removed the constructor of
+          // WorkManager's database, so the app crashed before it started. Libraries such as Skia
+          // ship no R8 rules either: test a release build on a phone before turning this back on.
+          enableMinifyInReleaseBuilds: false,
+          enableShrinkResourcesInReleaseBuilds: false,
+          extraProguardRules: [
+            '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+            '-keep class * extends androidx.work.InputMerger { <init>(); }',
+          ].join('\n'),
+        },
+      },
+    ],
+    [
       'expo-splash-screen',
       {
         backgroundColor: '#0B3B2E',
@@ -65,8 +95,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-notifications',
       {
         color: '#11634B',
-        // Add licensed adhan recordings here (see docs/SETUP.md → "Adhan sounds").
-        sounds: [],
+        sounds: ADHAN_SOUNDS,
       },
     ],
     [
@@ -90,5 +119,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
+    eas: { projectId: 'ab4bc50f-d7e0-4055-a06e-a1428e5f42c9' },
   },
 });

@@ -41,3 +41,12 @@ example
 # generated native folders
 /ios
 /android
+
+# hadith files and the server data made from them by scripts/build-ask-seed.mjs
+/data/hadith/
+/supabase/seed.sql
+
+# local function secrets
+supabase/functions/.env
+supabase/.temp/
+supabase/.branches/

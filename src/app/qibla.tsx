@@ -31,9 +31,9 @@ export default function QiblaScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: t('qibla.screenTitle'), headerTitleAlign: 'center' }} />
       <View style={styles.skyline} pointerEvents="none">
-        <MosqueSkyline color={colors.skyline} height={140} opacity={0.5} />
+        <MosqueSkyline color={colors.skyline} height={170} opacity={0.95} />
       </View>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 140 }]}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 180 }]}>
         {!location ? (
           <LocationPrompt />
         ) : (

@@ -12,20 +12,21 @@ cp .env.example .env.local
 npx expo run:android      # first native build; afterwards `npx expo start`
 ```
 
-## 2. Adhan sounds (blocked until licensed audio is supplied)
+## 2. Adhan sounds
 
-Recordings of the adhan are performances and may be copyrighted. Use only recordings you have
-written permission to redistribute.
+Seven recordings ship in `assets/adhan` (full length, played in the app) and `assets/sounds` (30 s
+notification sounds for iOS; Android alerts play the full files), all from Wikimedia Commons under CC BY, CC BY-SA, CC0 or public domain. Their
+credits, licences and source pages are in `src/features/notifications/sounds.ts` and shown in the app.
 
-1. Convert each recording to `.wav` and keep it **under 30 seconds** (iOS plays notification sounds
-   for at most 30 s; longer files fall back to the default sound). A full-length adhan needs an
-   in-app audio player instead. That is planned for a foreground "adhan screen".
-2. Put the files in `assets/sounds/` (for example `adhan_makkah.wav`).
-3. Add the paths to `app.config.ts` → `expo-notifications` plugin → `sounds`.
-4. Register them in `src/features/notifications/sounds.ts`:
-   ```ts
-   export const MUEZZINS = [{ id: 'makkah', name: 'Makkah', file: 'adhan_makkah.wav' }];
-   ```
+Recordings of the adhan are performances and may be copyrighted. To add more, use only recordings
+you have written permission to redistribute.
+
+1. Put the full recording in `assets/adhan/<id>.mp3`.
+2. Put a `.wav` clip of it **under 30 seconds** in `assets/sounds/adhan_<id>.wav` (iOS falls back to
+   the default sound for longer files).
+3. Add the id to `ADHAN_IDS` in `app.config.ts`.
+4. Register it, with its credit and licence, in `src/features/notifications/sounds.ts`. Mark a Fajr
+   adhan with `fajr: true`; it is then used at Fajr only.
 5. Rebuild the native app. Sounds are bundled at build time.
 
 ## 3. Google Maps (Android map view)
@@ -40,9 +41,23 @@ The map view only loads tiles when opened.
 ## 4. Supabase (accounts and sync — milestone 3)
 
 1. Create a project and copy the URL and **anon** key into `.env.local`.
-2. `npx supabase link --project-ref <ref>` then `npx supabase db push` to apply `supabase/migrations`.
+2. `npx supabase link --project-ref <ref>` then `npx supabase db push --remote` to apply `supabase/migrations`.
 3. Configure the auth providers (Apple, Google, email) in the dashboard.
 4. Never put the service-role key in the app. It belongs only in Edge Functions and the admin CMS.
+
+### AI Deen
+
+1. Dashboard: Authentication > Sign In / Providers, turn on **Allow anonymous sign-ins**.
+2. `node scripts/build-ask-seed.mjs` writes `supabase/seed.sql` (Quran and hadith; not in git).
+3. `npx supabase db push --remote --include-seed` creates the tables and loads the texts.
+4. `npx supabase functions deploy ask --use-api`.
+5. Dashboard: Edge Functions > Secrets, add `ANTHROPIC_API_KEY`. Optional: `ASK_DAILY_LIMIT`
+   (per user, 10) and `ASK_TOTAL_DAILY_LIMIT` (everyone together, 200), which caps the daily cost.
+   Also set a monthly spend limit in the Anthropic Console.
+6. Reported answers are in the `ask_reports` table.
+
+Before public release: have a scholar review answers to a fixed set of test questions, name Anthropic
+in the privacy policy and store privacy forms, and turn on CAPTCHA for anonymous sign-ins.
 
 ## 5. Android exact alarms
 

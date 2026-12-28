@@ -1,44 +1,12 @@
 import { memo } from 'react';
 import Svg, { G, Path } from 'react-native-svg';
 
+import { arch, minaret, mosque } from './shapes';
+
 /**
  * Decorative vector illustrations (no image assets, scale to any density).
  * All are hidden from screen readers.
  */
-
-/** Onion dome sitting on `baseY`, centred at `cx`, half-width `r`, height `h`. */
-function dome(cx: number, baseY: number, r: number, h: number): string {
-  return [
-    `M${cx - r},${baseY}`,
-    `C${cx - r},${baseY - h * 0.7} ${cx - r * 0.25},${baseY - h * 0.85} ${cx},${baseY - h}`,
-    `C${cx + r * 0.25},${baseY - h * 0.85} ${cx + r},${baseY - h * 0.7} ${cx + r},${baseY}`,
-    'Z',
-    // finial
-    `M${cx - 0.8},${baseY - h} h1.6 v${-h * 0.18} h-1.6 Z`,
-  ].join(' ');
-}
-
-function minaret(x: number, baseY: number, w: number, h: number): string {
-  const top = baseY - h;
-  const cap = w * 1.1;
-  return [
-    `M${x},${baseY} h${w} v${-h} h${-w} Z`, // shaft
-    `M${x - w * 0.25},${top + h * 0.28} h${w * 1.5} v${-2.5} h${-w * 1.5} Z`, // balcony
-    dome(x + w / 2, top, cap / 2, cap * 1.1),
-  ].join(' ');
-}
-
-function mosque(cx: number, baseY: number, scale: number): string {
-  const s = scale;
-  return [
-    `M${cx - 34 * s},${baseY} h${68 * s} v${-22 * s} h${-68 * s} Z`, // hall
-    dome(cx, baseY - 22 * s, 22 * s, 30 * s), // main dome
-    dome(cx - 24 * s, baseY - 22 * s, 8 * s, 12 * s),
-    dome(cx + 24 * s, baseY - 22 * s, 8 * s, 12 * s),
-    minaret(cx - 46 * s, baseY, 5 * s, 62 * s),
-    minaret(cx + 41 * s, baseY, 5 * s, 62 * s),
-  ].join(' ');
-}
 
 interface SkylineProps {
   color: string;
@@ -67,11 +35,25 @@ export const MosqueSkyline = memo(function MosqueSkyline({ color, width = '100%'
   );
 });
 
+/** Crops tightly around `mosque(200, 128, 1.3)`, with its base on the bottom edge. */
+const MOSQUE_BOX = { viewBox: '135 36 130 92', ratio: 92 / 130 };
+
 /** A single mosque silhouette (for cards). */
 export const MosqueSilhouette = memo(function MosqueSilhouette({ color, size, opacity = 1 }: { color: string; size: number; opacity?: number }) {
   return (
-    <Svg width={size} height={size * 0.8} viewBox="100 30 200 100" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg width={size} height={size * MOSQUE_BOX.ratio} viewBox={MOSQUE_BOX.viewBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Path d={mosque(200, 128, 1.3)} fill={color} opacity={opacity} />
+    </Svg>
+  );
+});
+
+const WINDOWS = [arch(200, 128, 14, 21), ...[167, 181, 219, 233].map((x) => arch(x, 121, 6, 13))].join(' ');
+
+/** Lit door and windows; lay over a `MosqueSilhouette` of the same size. */
+export const MosqueWindows = memo(function MosqueWindows({ color, size }: { color: string; size: number }) {
+  return (
+    <Svg width={size} height={size * MOSQUE_BOX.ratio} viewBox={MOSQUE_BOX.viewBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Path d={WINDOWS} fill={color} />
     </Svg>
   );
 });

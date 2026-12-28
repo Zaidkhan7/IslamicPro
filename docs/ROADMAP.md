@@ -10,8 +10,9 @@ Foundation (theme, UI kit, i18n/RTL, storage, navigation), prayer times, adhan n
 Qibla (compass/map/AR), home dashboard, Islamic calendar, tasbih, adhkar module (seed).
 
 **Milestone 2: Quran** (next)
-- *Decision needed:* text source (e.g. Tanzil Uthmani or a Quran Foundation API client),
-  translations (each has its own licence; pick the languages), tafsir, reciter audio licensing.
+- *Done:* Tanzil Uthmani text, English (Hilali & Khan), Urdu (Junagarhi) and Hindi (al-Umari), surah/para index and readers.
+- *Decision needed:* Quran Foundation's permission to bundle the IndoPak text, more
+  languages, tafsir, reciter audio licensing.
 - Offline SQLite content DB with FTS: surah list, mushaf/ayah reader (Uthmani/IndoPak),
   translation clearly separated from the Arabic, transliteration, tafsir panel.
 - Audio: `expo-audio` with background playback, per-ayah highlighting, downloads per surah.

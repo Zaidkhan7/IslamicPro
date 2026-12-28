@@ -12,6 +12,8 @@ interface Props {
   subtitle?: string;
   value?: string;
   icon?: IconName;
+  /** Shown before the title, e.g. a photo. */
+  left?: ReactNode;
   right?: ReactNode;
   onPress?: () => void;
   selected?: boolean;
@@ -19,7 +21,7 @@ interface Props {
   accessibilityHint?: string;
 }
 
-export function ListRow({ title, subtitle, value, icon, right, onPress, selected, disabled, accessibilityHint }: Props) {
+export function ListRow({ title, subtitle, value, icon, left, right, onPress, selected, disabled, accessibilityHint }: Props) {
   const { colors } = useTheme();
   const content = (
     <>
@@ -28,6 +30,7 @@ export function ListRow({ title, subtitle, value, icon, right, onPress, selected
           <Icon name={icon} size={19} color="primary" />
         </View>
       ) : null}
+      {left}
       <View style={styles.texts}>
         <Text variant="body">{title}</Text>
         {subtitle ? (

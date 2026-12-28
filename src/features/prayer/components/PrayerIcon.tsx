@@ -7,12 +7,15 @@ type MciName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 const ICONS: Record<PrayerName, MciName> = {
   fajr: 'mosque',
-  sunrise: 'weather-sunset-up',
+  sunrise: 'weather-sunset',
   dhuhr: 'weather-sunny',
   asr: 'weather-partly-cloudy',
-  maghrib: 'weather-sunset',
+  maghrib: 'mosque',
   isha: 'moon-waning-crescent',
 };
+
+/** Warm sun colour for the daytime icons. */
+export const SUN_GOLD = '#EFA52F';
 
 /** Prayer-specific icon. Sun-related prayers are tinted gold. */
 export function PrayerIcon({ name, size = 22, color, gold }: { name: PrayerName; size?: number; color: string; gold: string }) {

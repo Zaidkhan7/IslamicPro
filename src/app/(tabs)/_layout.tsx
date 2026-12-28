@@ -34,8 +34,6 @@ export default function TabLayout() {
           position: 'absolute',
           backgroundColor: colors.tabBar,
           borderTopColor: colors.border,
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
           height: 62 + insets.bottom,
           paddingTop: 6,
           paddingBottom: Math.max(insets.bottom, 8),
@@ -50,7 +48,7 @@ export default function TabLayout() {
             title: t(`tabs.${tab.key}`),
             tabBarIcon: ({ color, focused, size }) =>
               tab.key === 'prayer' ? (
-                <MaterialCommunityIcons name={focused ? 'mosque' : 'mosque-outline'} color={String(color)} size={size} />
+                <MaterialCommunityIcons name="mosque" color={String(color)} size={size} />
               ) : (
                 <Ionicons name={focused ? tab.iconActive : tab.icon} color={String(color)} size={size} />
               ),

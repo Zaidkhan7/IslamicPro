@@ -1,32 +1,71 @@
+import { isRunningInExpoGo } from 'expo';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import type { FardPrayer } from '@/features/prayer/engine';
 import { useLocationStore } from '@/features/location/store';
 import { selectPrayerSettings, usePrayerSettings } from '@/features/prayer/store';
 import { useSettings } from '@/features/settings/store';
 import { useTracker } from '@/features/tracker/store';
 import { createT, resolveLanguage } from '@/i18n';
 
+import { playAdhan } from './adhanPlayer';
+import { ringAdhan } from './adhanTimer';
 import { CHANNELS, planNotifications } from './planner';
-import { MUEZZINS } from './sounds';
+import { findMuezzin, MUEZZINS } from './sounds';
 import { useNotificationSettings } from './store';
+
+/** Expo Go does not contain our adhan sounds, and logs an error for every alert that asks for one. */
+const alertSound = (sound: string | false) => (typeof sound === 'string' && isRunningInExpoGo() ? 'default' : sound);
 
 const ID_PREFIX = 'prayer:';
 let handlerConfigured = false;
 let channelsReady: Promise<void> | null = null;
 
-/** Show prayer alerts even while the app is in the foreground. */
+interface AlertData {
+  type?: 'prayer' | 'test';
+  kind?: 'adhan' | 'reminder' | 'nudge';
+  prayer?: FardPrayer;
+  url?: string;
+}
+
+/** How long after a prayer begins a tap on its alert still plays the full adhan. */
+const TAP_WINDOW = 10 * 60_000;
+
+/** Opens the page an alert points to and, if the prayer has just begun, plays its full adhan. */
+export function handleNotificationTap(response: Notifications.NotificationResponse, open: (url: '/prayer' | '/tracker') => void) {
+  const data = response.notification.request.content.data as AlertData | undefined;
+  if (data?.url === '/prayer' || data?.url === '/tracker') open(data.url);
+  const age = Date.now() - response.notification.date;
+  if (data?.type === 'prayer' && data.kind === 'adhan' && data.prayer && age < TAP_WINDOW) ringAdhan(data.prayer);
+}
+
+/**
+ * Show prayer alerts even while the app is in the foreground. An adhan alert
+ * that arrives while the app is open plays the full adhan in the app, in place
+ * of the 30-second notification sound.
+ */
 export function configureNotificationHandler() {
   if (handlerConfigured || Platform.OS === 'web') return;
   handlerConfigured = true;
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
+    handleNotification: async (notification) => {
+      const data = notification.request.content.data as AlertData | undefined;
+      let fullAdhan = false;
+      if (data?.type === 'prayer' && data.kind === 'adhan' && data.prayer) fullAdhan = ringAdhan(data.prayer);
+      else if (data?.type === 'test') {
+        const { muezzin } = useNotificationSettings.getState();
+        fullAdhan = !!findMuezzin(muezzin);
+        if (fullAdhan) playAdhan(muezzin);
+      }
+      return {
+        shouldPlaySound: !fullAdhan,
+        shouldSetBadge: false,
+        shouldShowBanner: true,
+        shouldShowList: true,
+      };
+    },
   });
 }
 
@@ -63,7 +102,7 @@ function ensureChannels(): Promise<void> {
         Notifications.setNotificationChannelAsync(`${CHANNELS.adhanPrefix}${m.id}`, {
           name: `${t('notifications.mode.adhan')} · ${m.name}`,
           importance: AndroidImportance.MAX,
-          sound: m.file,
+          sound: alertSound(`${m.id}.mp3`) || 'default', // Android plays it in full
           lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
         }),
       ),
@@ -171,7 +210,7 @@ async function runSync(): Promise<SyncResult> {
           : item.kind === 'adhan'
             ? t('notifications.adhanBody', { prayer: prayerName })
             : t('notifications.reminderBody', { prayer: prayerName, minutes: item.minutesBefore }),
-        sound: item.sound,
+        sound: alertSound(item.sound),
         data: { type: 'prayer', prayer: item.prayer, kind: item.kind, url: isNudge ? '/tracker' : '/prayer' },
       },
       trigger: {
@@ -184,11 +223,22 @@ async function runSync(): Promise<SyncResult> {
   return { scheduled: plan.length };
 }
 
+/** Sounds the chosen adhan in 5 seconds, leaving time to lock the phone and hear it there. */
 export async function sendTestNotification(): Promise<void> {
   await ensureChannels();
   const t = createT(resolveLanguage(useSettings.getState().language));
+  const { muezzin } = useNotificationSettings.getState();
   await Notifications.scheduleNotificationAsync({
-    content: { title: t('notifications.title'), body: t('notifications.testBody'), sound: 'default' },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 2, channelId: CHANNELS.sound },
+    content: {
+      title: t('notifications.title'),
+      body: t('notifications.testBody'),
+      sound: alertSound(findMuezzin(muezzin)?.file ?? 'default'),
+      data: { type: 'test' },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: 5,
+      channelId: findMuezzin(muezzin) ? `${CHANNELS.adhanPrefix}${muezzin}` : CHANNELS.sound,
+    },
   });
 }

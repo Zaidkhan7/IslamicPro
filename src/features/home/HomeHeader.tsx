@@ -7,16 +7,16 @@ import { formatHijri } from '@/features/calendar/hijri';
 import { useHijri } from '@/features/calendar/hooks';
 import { useLocationStore } from '@/features/location/store';
 import { useI18n } from '@/i18n';
-import { formatDateShort } from '@/lib/format';
-import { MIN_TOUCH, radius, spacing, useTheme } from '@/theme';
-import { Crescent, Icon, MosqueSkyline, Text } from '@/ui';
+import { MIN_TOUCH, palette, radius, spacing, useTheme } from '@/theme';
+import { Crescent, Icon, SunsetSkyline, Text } from '@/ui';
 
-export const HEADER_SKY_HEIGHT = 300;
+const HEADER_SKY_HEIGHT = 300;
+const MIST_HEIGHT = 150;
 
 /** Sky header: location pill, greeting, Hijri date, crescent and mosque skyline. */
 export function HomeHeader({ now }: { now: Date }) {
   const { colors } = useTheme();
-  const { t, lang, locale } = useI18n();
+  const { t, lang } = useI18n();
   const insets = useSafeAreaInsets();
   const location = useLocationStore((s) => s.location);
   const hijri = useHijri(now);
@@ -30,17 +30,29 @@ export function HomeHeader({ now }: { now: Date }) {
           <Defs>
             <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={colors.skyFrom} />
-              <Stop offset="0.55" stopColor={colors.skyFrom} stopOpacity={0.82} />
+              <Stop offset="0.5" stopColor={colors.skyMid} />
+              <Stop offset="0.72" stopColor={colors.skyGlow} />
               <Stop offset="1" stopColor={colors.skyTo} />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#sky)" />
         </Svg>
         <View style={styles.skyline}>
-          <MosqueSkyline color={colors.skyline} height={120} opacity={0.55} />
+          <SunsetSkyline color={colors.skyline} glow={palette.gold300} height={132} />
         </View>
+        {/* Mist that fades the foot of the skyline into the page. */}
+        <Svg width="100%" height={MIST_HEIGHT} style={styles.mist}>
+          <Defs>
+            <LinearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={colors.skyTo} stopOpacity={0} />
+              <Stop offset="0.35" stopColor={colors.skyTo} stopOpacity={1} />
+              <Stop offset="1" stopColor={colors.skyTo} stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#mist)" />
+        </Svg>
         <View style={[styles.moon, { top: insets.top + 56 }]}>
-          <Crescent color="#F4E7C3" size={30} />
+          <Crescent color="#F4E7C3" size={34} />
         </View>
       </View>
 
@@ -62,7 +74,7 @@ export function HomeHeader({ now }: { now: Date }) {
           style={[styles.side, styles.gear]}
           accessibilityRole="button"
           accessibilityLabel={t('common.settings')}>
-          <Icon name="settings-outline" size={22} rawColor="#FFFFFF" />
+          <Icon name="settings-sharp" size={22} rawColor="#FFFFFF" />
         </Pressable>
       </View>
 
@@ -73,15 +85,12 @@ export function HomeHeader({ now }: { now: Date }) {
         <Text style={{ color: 'rgba(255,255,255,0.85)' }}>{t('home.dua')}</Text>
         <Pressable
           onPress={() => router.push('/calendar')}
-          style={styles.datePill}
+          style={[styles.datePill, { backgroundColor: colors.surface }]}
           accessibilityRole="button"
-          accessibilityLabel={`${formatHijri(hijri, lang)}, ${formatDateShort(now, locale)}`}>
-          <Icon name="calendar-outline" size={14} color="primary" />
-          <Text variant="caption" color="primary" style={{ fontWeight: '600' }}>
+          accessibilityLabel={`${t('calendar.title')}, ${formatHijri(hijri, lang)}`}>
+          <Icon name="calendar" size={15} color="primary" />
+          <Text variant="caption" style={{ fontWeight: '600' }}>
             {formatHijri(hijri, lang)}
-          </Text>
-          <Text variant="caption" color="textMuted">
-            · {formatDateShort(now, locale)}
           </Text>
         </Pressable>
       </View>
@@ -90,8 +99,9 @@ export function HomeHeader({ now }: { now: Date }) {
 }
 
 const styles = StyleSheet.create({
-  skyline: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  moon: { position: 'absolute', right: 28 },
+  skyline: { position: 'absolute', left: 0, right: 0, bottom: 96 },
+  mist: { position: 'absolute', bottom: 0 },
+  moon: { position: 'absolute', right: 72 },
   topRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md },
   side: { width: MIN_TOUCH, height: MIN_TOUCH },
   gear: { alignItems: 'center', justifyContent: 'center' },
@@ -116,6 +126,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     minHeight: 34,
     borderRadius: radius.pill,
-    backgroundColor: 'rgba(252,250,244,0.92)',
   },
 });
