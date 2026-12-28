@@ -43,10 +43,20 @@ describe('planNotifications', () => {
     expect(plan[1].sound).toBe(false);
   });
 
-  it('falls back to the default sound when no adhan recordings are bundled', () => {
+  it('uses the chosen adhan recording, and the default sound for an unknown one', () => {
     const plan = planNotifications({ coords, prayerSettings, alerts: allOn('adhan'), muezzin: 'makkah', now, maxDays: 1 });
-    expect(plan[0].channelId).toBe(CHANNELS.sound);
-    expect(plan[0].sound).toBe('default');
+    expect(plan[1].channelId).toBe(`${CHANNELS.adhanPrefix}makkah`);
+    expect(plan[1].sound).toBe('adhan_makkah.wav');
+    const unknown = planNotifications({ coords, prayerSettings, alerts: allOn('adhan'), muezzin: 'nowhere', now, maxDays: 1 });
+    expect(unknown[0].channelId).toBe(CHANNELS.sound);
+    expect(unknown[0].sound).toBe('default');
+  });
+
+  it('uses the Fajr adhan at Fajr, and only there', () => {
+    for (const muezzin of ['makkah', 'istanbul', 'malmo']) {
+      const plan = planNotifications({ coords, prayerSettings, alerts: allOn('adhan'), muezzin, now, maxDays: 1 });
+      expect(plan.map((p) => p.sound === 'adhan_malmo.wav')).toEqual([true, false, false, false, false]);
+    }
   });
 
   it('adds a silent tracker nudge an hour after Isha only when enabled', () => {

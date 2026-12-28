@@ -8,6 +8,7 @@ import { I18nManager, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppEffects } from '@/features/app/AppEffects';
+import { AdhanBar } from '@/features/notifications/AdhanBar';
 import { useI18n } from '@/i18n';
 import { useTheme } from '@/theme';
 
@@ -19,7 +20,11 @@ I18nManager.allowRTL(true);
 export { ErrorBoundary } from 'expo-router';
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold });
+  const [fontsLoaded, fontError] = useFonts({
+    Amiri_400Regular,
+    Amiri_700Bold,
+    IndopakNastaleeq: require('../../assets/fonts/IndopakNastaleeq.ttf'),
+  });
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -79,11 +84,18 @@ function AppShell() {
               contentStyle: { backgroundColor: colors.background },
             }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="quran/[kind]/[id]" options={{ title: t('quran.title') }} />
+            <Stack.Screen name="quran/search" options={{ title: t('quranSearch.title') }} />
+            <Stack.Screen name="quran/translations" options={{ title: t('translations.title') }} />
+            <Stack.Screen name="ask" options={{ title: t('ask.title') }} />
             <Stack.Screen name="qibla" options={{ title: t('qibla.title') }} />
             <Stack.Screen name="tasbih" options={{ title: t('tasbih.title') }} />
             <Stack.Screen name="calendar" options={{ title: t('calendar.title') }} />
             <Stack.Screen name="adhkar/index" options={{ title: t('adhkar.title') }} />
             <Stack.Screen name="adhkar/[id]" options={{ title: t('adhkar.title') }} />
+            <Stack.Screen name="hajj/index" options={{ title: t('hajj.title') }} />
+            <Stack.Screen name="hajj/[guide]/index" options={{ title: t('hajj.title') }} />
+            <Stack.Screen name="hajj/[guide]/[step]" options={{ title: t('hajj.title') }} />
             <Stack.Screen name="location" options={{ title: t('location.title'), presentation: 'modal' }} />
             <Stack.Screen name="settings/prayer" options={{ title: t('prayerSettings.title') }} />
             <Stack.Screen name="settings/notifications" options={{ title: t('notifications.title') }} />
@@ -94,6 +106,7 @@ function AppShell() {
             <Stack.Screen name="finder/mosques" options={{ title: t('finder.mosquesTitle') }} />
             <Stack.Screen name="finder/halal" options={{ title: t('finder.halalTitle') }} />
           </Stack>
+          <AdhanBar />
         </View>
       </ThemeProvider>
     </LocaleProvider>

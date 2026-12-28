@@ -7,7 +7,7 @@ import { Text } from '@/ui';
 
 import type { DaySchedule, PrayerName } from '../engine';
 
-import { PrayerIcon } from './PrayerIcon';
+import { PrayerIcon, SUN_GOLD } from './PrayerIcon';
 
 interface Props {
   schedule: DaySchedule;
@@ -15,7 +15,7 @@ interface Props {
   current?: PrayerName | null;
 }
 
-/** One rounded tile per prayer; next and current prayers are highlighted. */
+/** One rounded tile per prayer: the next one in strong green, the current one lighter with a "Now" tag. */
 export function PrayerRows({ schedule, next, current }: Props) {
   const { colors } = useTheme();
   const { t, locale } = useI18n();
@@ -33,22 +33,22 @@ export function PrayerRows({ schedule, next, current }: Props) {
             accessibilityLabel={`${t(`prayers.${name}`)}, ${formatTime(time, locale)}${isCurrent ? `, ${t('home.now')}` : ''}${isNext ? `, ${t('home.nextPrayer')}` : ''}`}
             style={[
               styles.row,
-              { backgroundColor: highlighted ? colors.highlight : colors.surface, borderColor: isNext ? colors.primary : colors.border },
+              { backgroundColor: isNext ? colors.highlight : isCurrent ? colors.primaryMuted : colors.surface, borderColor: colors.border },
             ]}>
             <View style={styles.icon}>
-              <PrayerIcon name={name} size={24} color={colors.primary} gold={colors.accent} />
+              <PrayerIcon name={name} size={28} color={colors.primary} gold={SUN_GOLD} />
             </View>
-            <Text variant="heading" style={{ flex: 1, fontWeight: highlighted ? '700' : '500' }} color={name === 'sunrise' ? 'textMuted' : 'text'}>
+            <Text variant="heading" style={{ flex: 1, fontWeight: highlighted ? '700' : '500' }}>
               {t(`prayers.${name}`)}
             </Text>
-            {isCurrent || isNext ? (
-              <View style={[styles.tag, { backgroundColor: isCurrent ? colors.accent : colors.primary }]}>
+            {isCurrent ? (
+              <View style={[styles.tag, { backgroundColor: colors.primary }]}>
                 <Text variant="label" style={{ color: colors.onPrimary, fontSize: 10 }}>
-                  {isCurrent ? t('home.now') : t('home.nextPrayer')}
+                  {t('home.now')}
                 </Text>
               </View>
             ) : null}
-            <Text variant="heading" tabular style={{ fontWeight: '700' }} color={highlighted ? 'primary' : 'text'}>
+            <Text variant="heading" tabular style={{ fontWeight: highlighted ? '700' : '500' }}>
               {formatTime(time, locale)}
             </Text>
           </View>

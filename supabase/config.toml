@@ -1,0 +1,13 @@
+# Settings for the Supabase CLI. See docs/SETUP.md, section 4.
+project_id = "islamic-app"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+# The hosted project needs the same switch turned on in its dashboard.
+enable_anonymous_sign_ins = true
+
+[functions.ask]
+verify_jwt = true

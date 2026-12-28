@@ -1,0 +1,60 @@
+# EAS Build reads this instead of .gitignore, so keep the two in step.
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+/android
+
+# hadith files and the server data made from them by scripts/build-ask-seed.mjs
+/data/hadith/
+/supabase/seed.sql
+
+# local function secrets
+supabase/functions/.env
+supabase/.temp/
+supabase/.branches/
+
+# not needed to build the app
+/data/
+/docs/
+/supabase/seed.sql
+/.claude/
+/.vscode/

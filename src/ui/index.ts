@@ -1,7 +1,9 @@
+export { MushafArch, StarOrnament, SunsetSkyline, TasbihIcon } from './Artwork';
 export { Button } from './Button';
 export { Card } from './Card';
 export { GeometricPattern } from './GeometricPattern';
-export { Crescent, Kaaba, MosqueSilhouette, MosqueSkyline } from './Illustrations';
+export { HeroBackground } from './HeroBackground';
+export { Crescent, Kaaba, MosqueSilhouette, MosqueSkyline, MosqueWindows } from './Illustrations';
 export { Icon, type IconName } from './Icon';
 export { Divider, ListRow } from './ListRow';
 export { Screen } from './Screen';

@@ -40,13 +40,15 @@ export interface ArabicTextProps extends RNTextProps {
   color?: keyof ThemeColors;
   bold?: boolean;
   align?: TextStyle['textAlign'];
+  /** Quran text in the IndoPak Nastaleeq script, which needs its own font. */
+  mushaf?: boolean;
 }
 
 /**
  * Arabic text (Quran, duas, names). Always RTL regardless of UI language,
- * rendered in Amiri with generous line height for diacritics.
+ * rendered in Amiri (or the mushaf font) with generous line height for diacritics.
  */
-export function ArabicText({ size = 24, color = 'text', bold, align = 'right', style, ...rest }: ArabicTextProps) {
+export function ArabicText({ size = 24, color = 'text', bold, align = 'right', mushaf, style, ...rest }: ArabicTextProps) {
   const { colors, arabicTextScale } = useTheme();
   const fontSize = size * arabicTextScale;
   return (
@@ -55,9 +57,9 @@ export function ArabicText({ size = 24, color = 'text', bold, align = 'right', s
       {...rest}
       style={[
         {
-          fontFamily: bold ? fonts.arabicBold : fonts.arabic,
+          fontFamily: mushaf ? fonts.quran : bold ? fonts.arabicBold : fonts.arabic,
           fontSize,
-          lineHeight: fontSize * 1.9,
+          lineHeight: fontSize * (mushaf ? 2.05 : 1.9),
           color: colors[color],
           textAlign: align,
           writingDirection: 'rtl',

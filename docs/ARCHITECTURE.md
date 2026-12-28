@@ -10,6 +10,14 @@
    Google Places when the user opens it. It is never logged or stored, and the screen discloses it.
 4. **Scale by feature.** Each feature is a self-contained module that new team members can own.
 
+## Search
+
+`src/features/quran/search` runs on the phone. `finder.ts` works out what is meant (a place, a surah, a
+subject from `topics.ts`, or a misspelt word), then ranks ayat, footnotes and hadith with `engine.ts` (words
+and meaning). `topics.ts` lists passages only, never explanations; its tests check every reference. `answers.ts` holds
+short answers to simple questions of fact, each with its sources; other questions go to AI Deen. Rebuild
+the data with `scripts/build-quran-search.mjs` and `scripts/build-hadith.mjs`.
+
 ## Layers
 
 ```
@@ -74,8 +82,11 @@ See `supabase/migrations/0001_init.sql`:
 
 - `profiles`, `user_settings` (versioned JSON), `quran_bookmarks`, `quran_reading_progress`,
   `prayer_logs`, `tasbih_totals`. RLS limits every row to its owner. `is_premium` is service-role only.
-- `content_*` tables carry `references[]`, `review_status` and `reviewed_by`. Clients can read
+- `content_*` tables carry `source_refs[]`, `review_status` and `reviewed_by`. Clients can read
   only `approved` rows. A database check prevents approval without a named reviewer.
+- `ask` Edge Function (AI Deen): the AI searches `ask_sources` (Quran and HadeethEnc hadith) and refers to
+  passages by id. References it did not read are removed, answers without any are not shown, and the
+  app displays the verified text itself. Questions are not stored, except in `ask_reports` when a user reports an answer.
 - Planned: Edge Functions for the subscription webhook (RevenueCat or the store servers), the
   admin CMS (service role), and push fan-out for mosque announcements.
 
@@ -86,7 +97,7 @@ provider can be replaced without touching the UI.
 
 | Feature | Interface (planned) | Candidate providers (verify licence and pricing before use) |
 |---|---|---|
-| Quran text/translations/tafsir | `QuranContentSource` | Tanzil text; Quran Foundation API; licensed translations |
+| Quran text/translations/tafsir | `QuranContentSource` | Tanzil text; QuranEnc.com translations; Quran Foundation API |
 | Quran audio | `RecitationSource` | Per-reciter licensed CDN |
 | Hadith | `HadithSource` | Licensed dataset, scholar-reviewed |
 | Places (mosque/halal) | `PlacesProvider` | Google Places, Foursquare, OSM/Overpass (self-hosted) |

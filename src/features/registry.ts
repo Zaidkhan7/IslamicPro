@@ -24,10 +24,10 @@ export interface FeatureEntry {
 export const FEATURES: FeatureEntry[] = [
   // MVP
   { id: 'prayer-times', title: 'Prayer times', phase: 'MVP', status: 'available', icon: 'time-outline', href: '/prayer' },
-  { id: 'adhan', title: 'Adhan notifications', phase: 'MVP', status: 'partial', icon: 'notifications-outline', href: '/settings/notifications', note: 'Muezzin recordings must be licensed and bundled' },
+  { id: 'adhan', title: 'Adhan notifications', phase: 'MVP', status: 'partial', icon: 'notifications-outline', href: '/settings/notifications', note: 'Adhan with the app closed needs an installed build' },
   { id: 'qibla', title: 'Qibla compass', phase: 'MVP', status: 'available', icon: 'compass-outline', href: '/qibla' },
   { id: 'home', title: 'Home dashboard', phase: 'MVP', status: 'available', icon: 'home-outline', href: '/' },
-  { id: 'quran', title: 'Quran', phase: 'MVP', status: 'planned', icon: 'book-outline', note: 'Next milestone' },
+  { id: 'quran', title: 'Quran', phase: 'MVP', status: 'partial', icon: 'book-outline', href: '/quran', note: 'Arabic text with English, Urdu and Hindi translations and recitation; tafsir and bookmarks to follow' },
   { id: 'calendar', title: 'Islamic calendar', phase: 'MVP', status: 'available', icon: 'calendar-outline', href: '/calendar' },
   { id: 'dua', title: 'Dua & dhikr', phase: 'MVP', status: 'partial', icon: 'heart-outline', href: '/adhkar', note: 'Seed set; full Hisn al-Muslim pending reviewed content' },
   { id: 'tasbih', title: 'Digital tasbih', phase: 'MVP', status: 'available', icon: 'radio-button-on-outline', href: '/tasbih' },
@@ -37,7 +37,7 @@ export const FEATURES: FeatureEntry[] = [
   { id: 'halal-finder', title: 'Halal food finder', phase: 'Phase 2', status: 'available', icon: 'restaurant-outline', href: '/finder/halal', note: 'Google Places via the places-search Edge Function; halal status unverified' },
   { id: 'ramadan', title: 'Ramadan tools', phase: 'Phase 2', status: 'available', icon: 'moon-outline', href: '/ramadan' },
   { id: 'names', title: 'Asma ul Husna', phase: 'Phase 2', status: 'planned', icon: 'sparkles-outline' },
-  { id: 'hajj', title: 'Hajj & Umrah guides', phase: 'Phase 2', status: 'planned', icon: 'walk-outline' },
+  { id: 'hajj', title: 'Hajj & Umrah guides', phase: 'Phase 2', status: 'partial', icon: 'walk-outline', href: '/hajj', note: 'Steps, duas and animations; scholar review and Arabic step text pending' },
   { id: 'articles', title: 'Articles & daily verse', phase: 'Phase 2', status: 'planned', icon: 'newspaper-outline' },
   { id: 'widgets', title: 'Home & lock-screen widgets', phase: 'Phase 2', status: 'planned', icon: 'apps-outline' },
   { id: 'premium', title: 'Premium', phase: 'Phase 2', status: 'planned', icon: 'diamond-outline' },
@@ -59,6 +59,6 @@ export const FEATURES: FeatureEntry[] = [
   { id: 'khatam', title: 'Group Quran completion', phase: 'Phase 3', status: 'planned', icon: 'people-outline' },
   { id: 'mosque-feed', title: 'Mosque announcements', phase: 'Phase 3', status: 'planned', icon: 'megaphone-outline' },
   { id: 'qa', title: 'Scholar Q&A', phase: 'Phase 3', status: 'planned', icon: 'chatbubbles-outline' },
-  { id: 'ai-search', title: 'Sourced Quran/Hadith search', phase: 'Phase 3', status: 'planned', icon: 'search-outline' },
+  { id: 'ai-search', title: 'AI Deen (sourced answers)', phase: 'Phase 3', status: 'partial', icon: 'chatbubbles-outline', href: '/ask', note: 'Answers from the Quran and hadith with sources; fiqh sources and scholar review pending' },
   { id: 'daily-verse', title: 'Personalised daily verse', phase: 'Phase 3', status: 'planned', icon: 'sunny-outline' },
 ];

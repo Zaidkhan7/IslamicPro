@@ -35,7 +35,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
-      themeMode: 'system',
+      themeMode: 'light',
       language: null,
       textScale: 1,
       arabicTextScale: 1,
@@ -52,6 +52,15 @@ export const useSettings = create<SettingsState>()(
       setHijriAdjustment: (d) => set({ hijriAdjustment: clamp(Math.round(d), -2, 2) }),
       setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
     }),
-    { name: 'settings', storage: persistStorage, version: 1 },
+    {
+      name: 'settings',
+      storage: persistStorage,
+      version: 2,
+      // v2: the light theme became the default in place of "system".
+      migrate: (saved, version) => {
+        const state = saved as SettingsState;
+        return version < 2 && state.themeMode === 'system' ? { ...state, themeMode: 'light' } : state;
+      },
+    },
   ),
 );

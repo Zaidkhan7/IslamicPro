@@ -13,7 +13,7 @@ import { METHODS } from '@/features/prayer/methods';
 import { usePrayerSettings } from '@/features/prayer/store';
 import { useNow } from '@/hooks/useNow';
 import { useI18n } from '@/i18n';
-import { formatDateLong, formatTime, isSameDay } from '@/lib/format';
+import { formatDateShort, formatTime, formatWeekday, isSameDay } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { MIN_TOUCH, radius, spacing, useTheme } from '@/theme';
 import { Divider, Icon, ListRow, Screen, Section, Text } from '@/ui';
@@ -44,7 +44,9 @@ export default function PrayerScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <View style={styles.headerSide} />
+        <Pressable onPress={() => router.navigate('/')} style={styles.headerSide} accessibilityRole="button" accessibilityLabel={t('tabs.home')}>
+          <Icon name="arrow-back" color="text" />
+        </Pressable>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text variant="title" accessibilityRole="header" style={{ fontSize: 22 }}>
             {t('prayerSettings.screenTitle')}
@@ -56,7 +58,7 @@ export default function PrayerScreen() {
               accessibilityRole="button"
               accessibilityLabel={`${location.label}. ${t('home.changeLocation')}`}>
               <Icon name="location-sharp" size={14} color="primary" />
-              <Text variant="caption" color="textMuted" numberOfLines={1}>
+              <Text variant="bodyStrong" numberOfLines={1}>
                 {location.label}
               </Text>
             </Pressable>
@@ -77,10 +79,9 @@ export default function PrayerScreen() {
             </Pressable>
             <Pressable style={{ flex: 1 }} onPress={() => offset !== 0 && setOffset(0)} accessibilityRole="button">
               <Text variant="bodyStrong" align="center">
-                {isToday ? `${t('common.today')} · ` : ''}
-                {formatDateLong(date, locale)}
+                {`${formatWeekday(date, locale)}, ${formatDateShort(date, locale)}`}
               </Text>
-              <Text variant="caption" color="textMuted" align="center">
+              <Text variant="caption" align="center">
                 {formatHijri(hijri, lang)}
               </Text>
             </Pressable>
@@ -106,15 +107,15 @@ export default function PrayerScreen() {
 
           <Section>
             <ListRow
-              icon="notifications-outline"
-              title={t('notifications.title')}
+              icon="notifications"
+              title={t('notifications.short')}
               value={alertsOn ? t('common.on') : t('common.off')}
               onPress={() => router.push('/settings/notifications')}
             />
             <Divider />
             <ListRow
-              icon="settings-outline"
-              title={t('prayerSettings.method')}
+              icon="settings-sharp"
+              title={t('prayerSettings.calculation')}
               subtitle={`${METHODS[method].label} · ${t(`prayerSettings.asrShort.${madhab}`)}`}
               onPress={() => router.push('/settings/prayer')}
             />

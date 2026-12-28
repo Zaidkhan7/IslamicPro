@@ -1,11 +1,13 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DhikrOfTheDay } from '@/features/home/DhikrOfTheDay';
+import { AskCard } from '@/features/ask/components/AskCard';
 import { HomeHeader } from '@/features/home/HomeHeader';
 import { QuickActions } from '@/features/home/QuickActions';
+import { VerseOfTheDay } from '@/features/home/VerseOfTheDay';
 import { LocationPrompt } from '@/features/location/components/LocationPrompt';
 import { useLocationStore } from '@/features/location/store';
+import { AdhanPermissionCard } from '@/features/notifications/AdhanPermissionCard';
 import { NextPrayerCard } from '@/features/prayer/components/NextPrayerCard';
 import { PrayerStrip } from '@/features/prayer/components/PrayerStrip';
 import { useActivePrayer, useDaySchedule, usePrayerWindow } from '@/features/prayer/hooks';
@@ -37,11 +39,15 @@ export default function HomeScreen() {
 
         {schedule && window ? <PrayerStrip schedule={schedule} next={window.next.name} current={active?.name ?? null} /> : null}
 
+        {location ? <AdhanPermissionCard /> : null}
+
         {location ? <RamadanCard now={now} /> : null}
 
         <QuickActions />
 
-        <DhikrOfTheDay date={now} />
+        <AskCard />
+
+        <VerseOfTheDay date={now} />
       </View>
     </ScrollView>
   );
